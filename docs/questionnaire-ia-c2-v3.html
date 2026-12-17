@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire v3 — IA et transformation du C2 dans les états-majors</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1d2639; --ink:#e8ecf4; --muted:#9aa7bd;
+    --accent:#5b8cff; --accent2:#7c5cff; --line:#2a3550; --good:#3ecf8e; --warn:#ffb454;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Inter,system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#1c2a4d 0%,var(--bg) 55%);color:var(--ink);line-height:1.6}
+  .wrap{max-width:880px;margin:0 auto;padding:48px 24px 96px}
+  header.hero{background:linear-gradient(135deg,rgba(91,140,255,.18),rgba(124,92,255,.18));border:1px solid var(--line);border-radius:20px;padding:36px 32px;margin-bottom:32px}
+  .badge{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;margin-bottom:14px}
+  h1{font-size:30px;margin:0 0 10px;line-height:1.25}
+  .sub{color:var(--muted);margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .chip{font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--muted)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;margin-bottom:26px}
+  h2{font-size:21px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  h2 .num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:10px;font-size:14px;padding:2px 10px}
+  h3{font-size:16px;margin:22px 0 10px;color:var(--accent)}
+  .hint{color:var(--muted);font-size:14px;margin:4px 0 16px}
+  .callout{background:linear-gradient(135deg,rgba(255,180,84,.12),rgba(91,140,255,.10));border:1px solid rgba(255,180,84,.4);border-left:5px solid var(--warn);border-radius:12px;padding:16px 20px;margin:18px 0;font-size:14.5px}
+  .callout b{color:var(--warn)}
+  .q{margin:0 0 22px;padding-bottom:18px;border-bottom:1px dashed var(--line)}
+  .q:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .q label.qt{display:block;font-weight:600;margin-bottom:10px}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:14.5px;cursor:pointer;transition:.15s}
+  .opt:hover{border-color:var(--accent);background:#223052}
+  .opt input{accent-color:var(--accent)}
+  .likert{display:grid;grid-template-columns:1fr repeat(5,52px);gap:8px;align-items:center;margin:6px 0 14px}
+  .likert .lbl{font-size:13px;color:var(--muted)}
+  .likert .cell{text-align:center}
+  .likert input{accent-color:var(--accent);width:18px;height:18px}
+  .scale-title{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:4px}
+  .item{font-size:15px;margin:12px 0 4px}
+  .rev{color:var(--warn);font-size:12.5px;font-style:italic}
+  textarea{width:100%;min-height:90px;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:12px;font-family:inherit;font-size:14px;resize:vertical}
+  .method{font-size:13.5px;color:var(--muted)}
+  .method li{margin-bottom:6px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 26px;margin-bottom:26px}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+  @media print{body{background:#fff;color:#000}.wrap{padding:0}section,header.hero,details{background:#fff;border-color:#ccc;color:#000}.opt,.likert .lbl{color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">Mémoire École de guerre · Promotion 2026-2027 · Partenariat RUSI</span>
+  <h1>Questionnaire v3 — IA et transformation du C2 dans les états-majors</h1>
+  <p class="sub">Sujet : « AI, Command and the Future of Military Leadership » — binôme Armée de terre / Marine nationale.
+  État des lieux de la pénétration de l'IA dans les états-majors et perception de ses effets sur le C2 (processus décisionnels, planification, conduite, rôle du chef).</p>
+  <div class="meta">
+    <span class="chip">🔒 Strictement anonyme</span>
+    <span class="chip">⏱️ 10–15 minutes</span>
+    <span class="chip">❌ Pas de bonne ou mauvaise réponse</span>
+    <span class="chip">🖨️ Impression possible</span>
+  </div>
+</header>
+
+<details>
+  <summary>📐 Note méthodologique (réservée aux chercheurs — à replier avant diffusion)</summary>
+  <ul class="method">
+    <li><b>Prétest</b> : 15–30 personnels d'état-major (entretiens cognitifs) + validation par panel d'experts (CVI).</li>
+    <li><b>Fidélité</b> : alpha de Cronbach par échelle (A, B, C) — cible α ≥ 0,70 (≥ 0,80 souhaitable) ; corrélation item-total ≥ 0,30.</li>
+    <li><b>Échantillon visé</b> : 5–10 répondants par item, soit ~150–200 réponses.</li>
+    <li><b>Analyses</b> : tests non paramétriques (Mann-Whitney, Khi², Spearman) ; codage thématique des questions ouvertes.</li>
+    <li><b>Anonymat</b> : aucun croisement publié de cellules &lt; 5–10 répondants (risque de ré-identification).</li>
+    <li><b>Diffusion</b> : sherlock.defense.gouv.fr, sans collecte d'adresses, sans données classifiées.</li>
+  </ul>
+</details>
+
+<form>
+
+<section>
+  <h2><span class="num">I</span> Profil</h2>
+  <p class="hint">Quelques éléments de contexte, strictement anonymes.</p>
+
+  <div class="q">
+    <label class="qt">1. Dans quel état-major servez-vous actuellement ?</label>
+    <textarea placeholder="Champ libre (ex. CPCO, état-major de force, CECIA…)"></textarea>
+  </div>
+
+  <div class="q">
+    <label class="qt">2. Quelle est votre armée d'origine ?</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q2"> Armée de terre</label>
+      <label class="opt"><input type="radio" name="q2"> Marine nationale</label>
+      <label class="opt"><input type="radio" name="q2"> Armée de l'Air et de l'Espace</label>
+      <label class="opt"><input type="radio" name="q2"> Service interarmées</label>
+      <label class="opt"><input type="radio" name="q2"> Autre</label>
+    </div>
+  </div>
+
+  <div class="q">
+    <label class="qt">3. Depuis combien de temps occupez-vous ce poste (durée d'affectation) ?</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q3"> Moins d'1 an</label>
+      <label class="opt"><input type="radio" name="q3"> 1 à 3 ans</label>
+      <label class="opt"><input type="radio" name="q3"> 3 à 5 ans</label>
+      <label class="opt"><input type="radio" name="q3"> Plus de 5 ans</label>
+    </div>
+  </div>
+
+  <div class="q">
+    <label class="qt">4. Niveau d'acculturation personnelle à l'IA : utilisez-vous au quotidien un compte IA Pro (ex. Claude Pro, ChatGPT Plus…) ?</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q4"> Oui, au quotidien</label>
+      <label class="opt"><input type="radio" name="q4"> Oui, occasionnellement</label>
+      <label class="opt"><input type="radio" name="q4"> Non, mais je dispose d'un compte</label>
+      <label class="opt"><input type="radio" name="q4"> Non, aucun compte</label>
+      <label class="opt"><input type="radio" name="q4"> Je ne sais pas</label>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">II</span> Pratiques et besoins en matière d'IA</h2>
+  <div class="callout">
+    <b>⚠️ « Saut de la foi » :</b> à partir de cette partie, nous nous plaçons dans une vision où les contraintes et difficultés actuelles seraient <b>dépassées</b> — disponibilité d'un <b>cloud</b>, d'une <b>data</b> de qualité et d'une <b>capacité à développer des applications</b> au moins aussi bonne que ce qui est produit par les dernières versions de <b>Claude Pro</b>. Répondez en imaginant cet environnement disponible, indépendamment des outils réellement déployés aujourd'hui.
+  </div>
+
+  <div class="q">
+    <label class="qt">5. Utilisez-vous actuellement des outils reposant sur l'IA dans vos fonctions ?</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q5"> Oui, régulièrement</label>
+      <label class="opt"><input type="radio" name="q5"> Oui, occasionnellement</label>
+      <label class="opt"><input type="radio" name="q5"> Expérimentation ponctuelle, sans usage régulier</label>
+      <label class="opt"><input type="radio" name="q5"> Non, mais je souhaiterais pouvoir en utiliser</label>
+      <label class="opt"><input type="radio" name="q5"> Non, et je n'en ressens pas le besoin</label>
+      <label class="opt"><input type="radio" name="q5"> Je ne sais pas si les outils que j'utilise reposent sur l'IA</label>
+    </div>
+  </div>
+
+  <div class="q">
+    <label class="qt">6. Pour quelles activités l'IA vous semblerait-elle particulièrement utile ? (plusieurs réponses possibles)</label>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="q6"> Recherche, collecte et synthèse d'informations</label>
+      <label class="opt"><input type="checkbox" name="q6"> Analyse et exploitation du renseignement</label>
+      <label class="opt"><input type="checkbox" name="q6"> Élaboration de la situation opérationnelle</label>
+      <label class="opt"><input type="checkbox" name="q6"> Anticipation, prospective, scénarios</label>
+      <label class="opt"><input type="checkbox" name="q6"> Planification et élaboration des modes d'action</label>
+      <label class="opt"><input type="checkbox" name="q6"> Aide à la décision et comparaison des options</label>
+      <label class="opt"><input type="checkbox" name="q6"> Coordination et synchronisation des actions</label>
+      <label class="opt"><input type="checkbox" name="q6"> Gestion des ressources et optimisation logistique</label>
+      <label class="opt"><input type="checkbox" name="q6"> Production documentaire (ordres, comptes rendus, synthèses)</label>
+      <label class="opt"><input type="checkbox" name="q6"> Transmission et partage de l'information</label>
+      <label class="opt"><input type="checkbox" name="q6"> Autre (préciser)</label>
+      <label class="opt"><input type="checkbox" name="q6"> Aucune de ces activités</label>
+    </div>
+  </div>
+
+  <div class="q">
+    <label class="qt">7. L'intégration de l'IA répond-elle à un besoin réel dans votre environnement de travail ?</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q7"> Oui, absolument</label>
+      <label class="opt"><input type="radio" name="q7"> Oui, dans certains domaines seulement</label>
+      <label class="opt"><input type="radio" name="q7"> Non, pas à ce stade</label>
+      <label class="opt"><input type="radio" name="q7"> Non, je n'en ressens pas le besoin</label>
+      <label class="opt"><input type="radio" name="q7"> Je ne sais pas</label>
+    </div>
+  </div>
+
+  <div class="q">
+    <label class="qt">8. Pour quelles raisons l'IA pourrait (ou ne pourrait pas) répondre à un besoin dans votre fonction ? <span class="hint">(question ouverte)</span></label>
+    <textarea placeholder="Difficultés actuelles, gains de temps espérés, surcharge informationnelle, contraintes opérationnelles, limites et risques…"></textarea>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">III</span> Perception de la transformation du C2</h2>
+  <p class="hint">Consigne commune aux échelles A, B et C — degré d'accord : 1 = Pas du tout d'accord · 2 = Plutôt pas d'accord · 3 = Ni l'un ni l'autre · 4 = Plutôt d'accord · 5 = Tout à fait d'accord.</p>
+
+  <h3>Échelle A — Performance perçue de l'IA en état-major</h3>
+  <div class="scale-title"><span>Pas du tout d'accord</span><span>Tout à fait d'accord</span></div>
+  <div class="q item">A1. L'IA peut accélérer significativement le traitement de l'information.
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="A1" value="1"></div><div class="cell"><input type="radio" name="A1" value="2"></div><div class="cell"><input type="radio" name="A1" value="3"></div><div class="cell"><input type="radio" name="A1" value="4"></div><div class="cell"><input type="radio" name="A1" value="5"></div></div></div>
+  <div class="q item">A2. L'IA peut améliorer la qualité de l'analyse de situation.
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="A2" value="1"></div><div class="cell"><input type="radio" name="A2" value="2"></div><div class="cell"><input type="radio" name="A2" value="3"></div><div class="cell"><input type="radio" name="A2" value="4"></div><div class="cell"><input type="radio" name="A2" value="5"></div></div></div>
+  <div class="q item">A3. L'IA peut contribuer à mieux anticiper les évolutions de la situation.
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="A3" value="1"></div><div class="cell"><input type="radio" name="A3" value="2"></div><div class="cell"><input type="radio" name="A3" value="3"></div><div class="cell"><input type="radio" name="A3" value="4"></div><div class="cell"><input type="radio" name="A3" value="5"></div></div></div>
+  <div class="q item">A4. L'IA peut améliorer la qualité de la planification (élaboration des modes d'action).
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="A4" value="1"></div><div class="cell"><input type="radio" name="A4" value="2"></div><div class="cell"><input type="radio" name="A4" value="3"></div><div class="cell"><input type="radio" name="A4" value="4"></div><div class="cell"><input type="radio" name="A4" value="5"></div></div></div>
+  <div class="q item">A5. Les outils d'IA diminuent la qualité globale des travaux produits en état-major. <span class="rev">(item inversé)</span>
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="A5" value="1"></div><div class="cell"><input type="radio" name="A5" value="2"></div><div class="cell"><input type="radio" name="A5" value="3"></div><div class="cell"><input type="radio" name="A5" value="4"></div><div class="cell"><input type="radio" name="A5" value="5"></div></div></div>
+
+  <h3>Échelle B — Confiance, risques et responsabilité</h3>
+  <div class="scale-title"><span>Pas du tout d'accord</span><span>Tout à fait d'accord</span></div>
+  <div class="q item">B1. Je ferais confiance aux résultats fournis par un outil d'IA pour préparer une décision.
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="B1" value="1"></div><div class="cell"><input type="radio" name="B1" value="2"></div><div class="cell"><input type="radio" name="B1" value="3"></div><div class="cell"><input type="radio" name="B1" value="4"></div><div class="cell"><input type="radio" name="B1" value="5"></div></div></div>
+  <div class="q item">B2. Je crains de dépendre excessivement d'un outil d'IA dans mon travail. <span class="rev">(item inversé)</span>
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="B2" value="1"></div><div class="cell"><input type="radio" name="B2" value="2"></div><div class="cell"><input type="radio" name="B2" value="3"></div><div class="cell"><input type="radio" name="B2" value="4"></div><div class="cell"><input type="radio" name="B2" value="5"></div></div></div>
+  <div class="q item">B3. L'usage de l'IA risque de priver les personnels d'état-major de leur esprit critique. <span class="rev">(item inversé)</span>
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="B3" value="1"></div><div class="cell"><input type="radio" name="B3" value="2"></div><div class="cell"><input type="radio" name="B3" value="3"></div><div class="cell"><input type="radio" name="B3" value="4"></div><div class="cell"><input type="radio" name="B3" value="5"></div></div></div>
+  <div class="q item">B4. La protection du secret et la sécurité des données constituent un frein majeur à l'usage de l'IA en état-major.
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="B4" value="1"></div><div class="cell"><input type="radio" name="B4" value="2"></div><div class="cell"><input type="radio" name="B4" value="3"></div><div class="cell"><input type="radio" name="B4" value="4"></div><div class="cell"><input type="radio" name="B4" value="5"></div></div></div>
+  <div class="q item">B5. En cas d'erreur fondée sur une recommandation de l'IA, la responsabilité du chef doit rester pleine et entière.
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="B5" value="1"></div><div class="cell"><input type="radio" name="B5" value="2"></div><div class="cell"><input type="radio" name="B5" value="3"></div><div class="cell"><input type="radio" name="B5" value="4"></div><div class="cell"><input type="radio" name="B5" value="5"></div></div></div>
+
+  <h3>Échelle C — Acceptabilité de l'intégration de l'IA dans le C2</h3>
+  <div class="scale-title"><span>Pas du tout d'accord</span><span>Tout à fait d'accord</span></div>
+  <div class="q item">C1. Je suis favorable à ce que l'IA automatise certaines tâches routinières de l'état-major.
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="C1" value="1"></div><div class="cell"><input type="radio" name="C1" value="2"></div><div class="cell"><input type="radio" name="C1" value="3"></div><div class="cell"><input type="radio" name="C1" value="4"></div><div class="cell"><input type="radio" name="C1" value="5"></div></div></div>
+  <div class="q item">C2. Automatiser certaines fonctions du C2 par l'IA me paraît dangereux. <span class="rev">(item inversé)</span>
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="C2" value="1"></div><div class="cell"><input type="radio" name="C2" value="2"></div><div class="cell"><input type="radio" name="C2" value="3"></div><div class="cell"><input type="radio" name="C2" value="4"></div><div class="cell"><input type="radio" name="C2" value="5"></div></div></div>
+  <div class="q item">C3. L'humain doit conserver la validation de toute décision opérationnelle appuyée par l'IA.
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="C3" value="1"></div><div class="cell"><input type="radio" name="C3" value="2"></div><div class="cell"><input type="radio" name="C3" value="3"></div><div class="cell"><input type="radio" name="C3" value="4"></div><div class="cell"><input type="radio" name="C3" value="5"></div></div></div>
+  <div class="q item">C4. Plus un système d'IA est autonome dans la décision, mieux c'est pour la conduite des opérations. <span class="rev">(item inversé)</span>
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="C4" value="1"></div><div class="cell"><input type="radio" name="C4" value="2"></div><div class="cell"><input type="radio" name="C4" value="3"></div><div class="cell"><input type="radio" name="C4" value="4"></div><div class="cell"><input type="radio" name="C4" value="5"></div></div></div>
+  <div class="q item">C5. La transformation du C2 par l'IA doit s'accompagner d'une évolution de la formation des officiers.
+    <div class="likert"><span class="lbl"></span><div class="cell"><input type="radio" name="C5" value="1"></div><div class="cell"><input type="radio" name="C5" value="2"></div><div class="cell"><input type="radio" name="C5" value="3"></div><div class="cell"><input type="radio" name="C5" value="4"></div><div class="cell"><input type="radio" name="C5" value="5"></div></div></div>
+
+  <h3>Questions complémentaires</h3>
+  <div class="q">
+    <label class="qt">9. Jusqu'où l'IA pourrait-elle intervenir dans le processus de décision opérationnelle ? (une seule réponse)</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q9"> Simple outil d'aide à la recherche et au traitement de l'information</label>
+      <label class="opt"><input type="radio" name="q9"> Aide à l'analyse et à la formulation de recommandations</label>
+      <label class="opt"><input type="radio" name="q9"> Acteur participant à l'élaboration et à la comparaison des options</label>
+      <label class="opt"><input type="radio" name="q9"> Partenaire de co-décision avec le chef et son état-major</label>
+      <label class="opt"><input type="radio" name="q9"> Système pouvant prendre certaines décisions de manière autonome, dans un cadre défini</label>
+      <label class="opt"><input type="radio" name="q9"> Cela dépend de la nature des décisions et du niveau de commandement</label>
+    </div>
+  </div>
+  <div class="q">
+    <label class="qt">10. Effet principal de l'IA sur le rôle des personnels d'état-major ? (une seule réponse)</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q10"> Automatisation de certaines tâches des opérateurs</label>
+      <label class="opt"><input type="radio" name="q10"> Augmentation des capacités d'analyse et d'expertise</label>
+      <label class="opt"><input type="radio" name="q10"> Évolution des compétences et des métiers</label>
+      <label class="opt"><input type="radio" name="q10"> Réduction des effectifs de certaines fonctions</label>
+      <label class="opt"><input type="radio" name="q10"> Transformation de l'organisation et des processus de travail</label>
+      <label class="opt"><input type="radio" name="q10"> Modification de la relation chef / état-major</label>
+      <label class="opt"><input type="radio" name="q10"> Autre</label>
+      <label class="opt"><input type="radio" name="q10"> Je ne sais pas</label>
+    </div>
+  </div>
+  <div class="q">
+    <label class="qt">11. Les trois principaux freins ou risques à l'intégration de l'IA ? (plusieurs réponses possibles)</label>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="q11"> Fiabilité des résultats et risque d'erreur</label>
+      <label class="opt"><input type="checkbox" name="q11"> Difficulté à comprendre / expliquer les résultats</label>
+      <label class="opt"><input type="checkbox" name="q11"> Dépendance excessive à l'outil</label>
+      <label class="opt"><input type="checkbox" name="q11"> Perte de compétences ou d'esprit critique</label>
+      <label class="opt"><input type="checkbox" name="q11"> Protection du secret et sécurité des données</label>
+      <label class="opt"><input type="checkbox" name="q11"> Vulnérabilité aux actions adverses et manipulations</label>
+      <label class="opt"><input type="checkbox" name="q11"> Difficulté d'intégration dans les systèmes existants</label>
+      <label class="opt"><input type="checkbox" name="q11"> Résistance culturelle ou organisationnelle</label>
+      <label class="opt"><input type="checkbox" name="q11"> Responsabilité du chef en cas de recommandation erronée</label>
+      <label class="opt"><input type="checkbox" name="q11"> Autre (préciser)</label>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">IV</span> Vision prospective</h2>
+  <div class="q">
+    <label class="qt">12. À quoi pourrait ressembler un état-major intégrant pleinement l'IA à l'horizon 2035 ? <span class="hint">(question ouverte)</span></label>
+    <textarea placeholder="Organisation, fonctionnement, répartition homme/machine, rôle du chef, processus décisionnel…"></textarea>
+  </div>
+  <div class="q">
+    <label class="qt">13. L'IA modifiera-t-elle la nature même du commandement militaire, ou n'est-ce qu'un nouvel outil ? Pourquoi ? <span class="hint">(question ouverte)</span></label>
+    <textarea placeholder="Modernisation des outils OU transformation du C2…"></textarea>
+  </div>
+</section>
+
+</form>
+
+<footer>Questionnaire v3 — mémoire École de guerre 2026-2027 (binôme Terre/Marine, partenariat RUSI) · Diffusion : sherlock.defense.gouv.fr · Aucune donnée classifiée</footer>
+
+</div>
+</body>
+</html>
