@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Parcours de découverte scénarisé : accompagnez Nadia, libraire, dans sa première heure avec un assistant IA produit par Mistral. 8 modules, exercices interactifs, bilan final.">
+<title>Parcours Découverte · Assistant Mistral</title>
+<style>
+:root{
+  --ink:#1d1d1f; --mute:#6e6e73; --bg:#f5f5f7; --card:#fff; --line:#d2d2d7;
+  --acc:#ff7000; --acc2:#ffb800; --blue:#0071e3;
+  --ok:#248a3d; --okbg:#eaf6ed; --ko:#d70015; --kobg:#fdeeee;
+  --warn:#a35200; --warnbg:#fff5e6; --key:#5a2fb0; --keybg:#f3eefd;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08);display:flex;align-items:center;gap:14px;padding:10px 22px;flex-wrap:wrap}
+.logo{width:36px;height:36px;flex:none}
+.ttl{flex:1;min-width:180px}
+.ttl b{display:block;font-size:15.5px;font-weight:650;letter-spacing:-.01em}
+.ttl span{font-size:12px;color:var(--mute)}
+.prog{width:220px}
+.prog .lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-bottom:3px}
+.prog .bar{height:6px;background:#e8e8ed;border-radius:3px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.score{font-size:13px;font-weight:650;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:980px;padding:5px 12px;white-space:nowrap}
+.hbtn{background:#fff;border:1px solid #c7c7cc;border-radius:980px;padding:6px 12px;font-size:12.5px;font-weight:600}
+.hbtn:hover{background:#eef5ff;border-color:var(--blue);color:#0058b9}
+#menuBtn{display:none}
+.wrap{display:flex;min-height:calc(100vh - 60px)}
+nav{width:288px;flex:none;padding:18px 12px;border-right:1px solid rgba(0,0,0,.07);overflow:auto}
+nav h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:4px 8px 10px;font-weight:600}
+.mod{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;padding:9px 10px;margin-bottom:2px;color:var(--ink)}
+.mod:hover:not([disabled]){background:rgba(0,0,0,.045)}
+.mod.cur{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
+.mod[disabled]{opacity:.45;cursor:not-allowed}
+.mod .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650}
+.mod.done .n{background:#34c759}
+.mod[disabled] .n{background:#c7c7cc}
+.mod .t{font-size:14px;line-height:1.3}
+.mod .t small{display:block;color:var(--mute);font-size:12px}
+main{flex:1;min-width:0;padding:38px 46px 80px;max-width:1000px}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);font-weight:700}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:6px 0 8px}
+h2{font-size:20px;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border-radius:22px;padding:26px 30px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.05);margin-bottom:18px}
+.card p{margin:0 0 12px}
+.card p:last-child{margin-bottom:0}
+.card ul{margin:0 0 8px;padding-left:22px}
+.card li{margin-bottom:5px}
+.doctrine{border-left:5px solid var(--bk);background:var(--bb);border-radius:4px 16px 16px 4px;padding:15px 18px;margin:0 0 18px}
+.doctrine b.h{display:block;color:var(--bt);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.doctrine[data-k=tip]{--bk:#d98a00;--bb:var(--warnbg);--bt:#8a5600}
+.doctrine[data-k=key]{--bk:var(--key);--bb:var(--keybg);--bt:var(--key)}
+.doctrine[data-k=warn]{--bk:var(--ko);--bb:var(--kobg);--bt:var(--ko)}
+.q{font-weight:650;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px;transition:border-color .15s,background .15s}
+.opt:hover:not([disabled]){border-color:var(--blue)}
+.opt.sel{border-color:var(--blue);background:#eef6ff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ko{border-color:var(--ko);background:var(--kobg)}
+.fb{font-size:14px;margin-top:8px;min-height:0}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok);background:var(--okbg);border-radius:10px;padding:8px 12px}
+.fb.ko{color:var(--ko);background:var(--kobg);border-radius:10px;padding:8px 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1.5px solid #b8b8be;background:#fff;border-radius:980px;padding:7px 14px;font-size:14px;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.chip:hover{border-color:var(--blue)}
+.chip.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:650}
+.chip.ko{border-color:var(--ko);background:var(--kobg);color:var(--ko);font-weight:650}
+.ord{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:7px;background:#fff}
+.ord .k{width:24px;height:24px;border-radius:50%;background:#1d1d1f;color:#fff;font-size:12.5px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:650}
+.ord .tx{flex:1}
+.ord button{border:1.5px solid #b8b8be;background:#fff;border-radius:10px;width:32px;height:30px;font-weight:700;color:#0058b9}
+.ord button:hover:not([disabled]){border-color:var(--blue)}
+.ord button[disabled]{opacity:.35;cursor:not-allowed}
+.ord.ok{border-color:var(--ok);background:var(--okbg)}
+.chat{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.msgs{padding:16px;display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto;background:#fafafa}
+.msgs:empty::after{content:"Aucun échange pour le moment — choisissez une consigne ci-dessous.";color:var(--mute);font-size:13.5px;font-style:italic}
+.bub{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5}
+.bub.u{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.bub.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.a .who{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin-bottom:4px}
+.prompts{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);background:#fff}
+.pbtn{border:1.5px solid #f0c9a8;background:#fff7f0;color:#b35400;border-radius:980px;padding:8px 14px;font-size:13.5px;font-weight:600}
+.pbtn:hover:not([disabled]){border-color:var(--acc);background:#ffedd9}
+.pbtn[disabled]{opacity:.45;cursor:not-allowed}
+textarea{width:100%;min-height:110px;font:inherit;font-size:15px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;resize:vertical}
+.sample{margin-top:12px;background:#f5f5f7;border-radius:14px;padding:14px 16px;font-size:14.5px}
+.sample .who{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin-bottom:6px}
+.how{font-size:13px;color:var(--mute);margin:10px 0 0}
+.actions{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:980px;padding:10px 22px;font-weight:600;transition:background .15s}
+.btn.pri{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(255,112,0,.35)}
+.btn.pri:hover{background:#e86400}
+.btn.sec{background:#fff;color:#0058b9;border:1.5px solid #8fb8ee}
+.btn.sec:hover{background:#eef5ff}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.read{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:18px;font-size:14px}
+.read summary{cursor:pointer;font-weight:600;color:#0058b9}
+.read p{font-size:14px;color:#3a3a3c}
+.recap li{margin-bottom:7px}
+.final{text-align:center;padding:40px 30px}
+.final .big{font-size:52px}
+.final h2{font-size:26px;margin:10px 0 6px}
+.final .sc{font-size:18px;font-weight:650;color:var(--acc);margin-bottom:18px}
+.rules{text-align:left;background:#f5f5f7;border-radius:16px;padding:16px 20px;margin:18px auto;max-width:560px}
+.rules li{margin-bottom:8px}
+.cta{display:inline-block;margin-top:8px;text-decoration:none}
+.notice{font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);margin-top:24px;padding-top:12px;text-align:center}
+.toast{position:fixed;right:20px;bottom:20px;background:rgba(29,29,31,.92);color:#fff;padding:11px 18px;border-radius:14px;opacity:0;transform:translateY(10px);transition:.3s;z-index:60;font-size:14px;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.badge{display:inline-block;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font-weight:700;border-radius:980px;padding:5px 14px;font-size:13.5px;margin-bottom:10px}
+@media (max-width:900px){
+  header{gap:8px 10px;padding:10px 14px}
+  .prog{width:150px}
+  #menuBtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;font-size:17px}
+  nav{display:none}
+  nav.show{display:block;position:fixed;top:0;left:0;bottom:0;width:86vw;max-width:330px;z-index:45;background:#f5f5f7;box-shadow:0 0 40px rgba(0,0,0,.25);padding:16px 12px;overflow:auto}
+  body.navopen::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:44}
+  .wrap{display:block}
+  main{padding:22px 16px 60px;max-width:none}
+  h1{font-size:26px}
+  .card{padding:20px 18px;border-radius:18px}
+  .bub{max-width:95%}
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="hbtn" id="menuBtn" aria-label="Menu">☰</button>
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7000"/><stop offset="1" stop-color="#ffd800"/></linearGradient></defs><path d="M16 2 L19.2 12.8 L30 16 L19.2 19.2 L16 30 L12.8 19.2 L2 16 L12.8 12.8 Z" fill="url(#lg)"/></svg>
+  <div class="ttl"><b>Parcours Découverte · Assistant Mistral</b><span>8 modules scénarisés pour découvrir un assistant IA simple et utile</span></div>
+  <div class="prog"><div class="lbl"><span>Progression</span><span id="plbl">0 / 8</span></div><div class="bar"><i id="pbar"></i></div></div>
+  <span class="score" id="score">⭐ 0 pt</span>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+var MODULES = [
+{
+  id:"accueil", title:"Mise en scène", sub:"Qui est Nadia, et à quoi sert un assistant IA ?",
+  story:"<p><b>Nadia Benali</b> tient la librairie <i>« Pages &amp; Vous »</i> depuis vingt ans. Elle adore son métier, mais avoue volontiers qu'elle n'est « pas très technologie ». Sa nièce lui a parlé d'un <b>assistant IA</b> produit par <b>Mistral</b>, une entreprise française. Sceptique au début, Nadia est prête à essayer… à condition qu'on lui montre <b>concrètement</b> à quoi ça sert.</p><p>Vous allez l'accompagner pas à pas : <b>8 modules, un petit exercice par module</b>. À la fin, vous saurez exactement ce que l'assistant peut faire pour elle — et ce qu'il ne fera jamais à sa place.</p>",
+  blocks:[
+    {t:"p", html:"<b>Un assistant IA, c'est un programme avec lequel on discute en écrivant</b>, un peu comme par message : vous posez une question, il vous répond en quelques secondes, dans la langue de votre choix."},
+    {t:"doctrine", k:"tip", h:"À retenir", html:"Il ne « sait » rien tout seul : il répond à partir de ce que <b>vous</b> lui demandez. La qualité de la réponse dépend donc beaucoup de la qualité de votre question."},
+    {t:"quiz", multi:true, scored:true, id:"q1", q:"Nadia se demande ce que l'assistant peut faire pour sa librairie. Quelles propositions sont de <b>vraies</b> capacités d'un assistant IA ? (Plusieurs réponses possibles.)",
+      items:[
+        {t:"Résumer un document long", ok:true},
+        {t:"Rédiger un brouillon d'email", ok:true},
+        {t:"Deviner ce que pensent ses clients", ok:false},
+        {t:"Proposer des idées d'animation", ok:true},
+        {t:"Remplacer complètement le libraire", ok:false}
+      ],
+      fbOk:"Exactement ! Un assistant IA sait résumer, rédiger, expliquer, proposer des idées… mais il ne remplace personne : il aide l'humain à décider.",
+      fbKo:"Pas tout à fait : l'assistant ne devine pas les pensées et ne remplace personne. Revoyez vos sélections !"}
+  ]
+},
+{
+  id:"question", title:"Poser une question claire", sub:"La règle d'or n°1 : contexte + tâche + format.",
+  story:"<p>Premier essai de Nadia : elle doit préparer sa réunion avec son fournisseur de livres. Elle ouvre l'assistant et hésite devant la zone de texte…</p>",
+  blocks:[
+    {t:"doctrine", k:"key", h:"Règle d'or n°1", html:"Une bonne question contient <b>le contexte</b> (de quoi on parle), <b>la tâche</b> (ce qu'on veut obtenir) et <b>le format</b> (sous quelle forme on veut la réponse)."},
+    {t:"quiz", scored:true, id:"q2", q:"Quelle question Nadia devrait-elle poser pour avancer sur sa réunion fournisseurs ?",
+      opts:[
+        {t:"« Fais quelque chose. »", ok:false, fb:"Trop vague : l'assistant ne sait pas par où commencer."},
+        {t:"« Résume en 5 points les 3 derniers emails de mon fournisseur et dis-moi ce qui bloque. »", ok:true, fb:"Parfait : le contexte (les emails du fournisseur), la tâche (résumer + identifier le blocage) et le format (5 points)."},
+        {t:"« Parle-moi de la pluie et du beau temps. »", ok:false, fb:"Hors sujet : l'assistant répond à ce qu'on lui demande, pas à ce qu'on a en tête."}
+      ]}
+  ]
+},
+{
+  id:"resumer", title:"Résumer un document indigeste", sub:"Gagner du temps sur la lecture.",
+  story:"<p>Nadia reçoit le compte rendu de <b>trois pages</b> de la réunion avec son fournisseur. Plutôt que de tout relire, elle colle le texte dans l'assistant et lui demande un résumé.</p>",
+  blocks:[
+    {t:"details", h:"Voir le texte original collé par Nadia", html:"<p>Compte rendu de réunion fournisseur — 12 mars. Livraison globale prévue le 12 avril, mais retard de deux semaines sur le tome 3 de la saga (rupture chez l'éditeur). Le fournisseur propose un geste commercial de 5 % sur la prochaine facture. Prochaine réunion fixée au 20 mars à 10 h, en visioconférence. Contact : Mme Roche, 04 78 00 00 00. Le tome 3 arrivera finalement le 28 avril. Merci d'accuser réception de ce compte rendu.</p>"},
+    {t:"chat", scored:false, id:"c1", q:"À vous d'essayer : quelle consigne donneriez-vous à l'assistant avec ce texte ?", intro:"Cliquez sur une consigne pour voir la réponse de l'assistant :",
+      prompts:[
+        {label:"« Résume ce texte en 5 lignes maximum. »", resp:"Voici le résumé : 1) Livraison prévue le 12 avril, avec 2 semaines de retard sur le tome 3. 2) Geste commercial de 5 % proposé. 3) Prochaine réunion le 20 mars à 10 h en visio. 4) Contact : Mme Roche, 04 78 00 00 00. 5) Tome 3 finalement attendu le 28 avril."},
+        {label:"« Explique ce texte comme si j'avais 10 ans. »", resp:"Imagine que ton fournisseur de livres est en retard, comme quand un ami oublie de rendre ton jeu : il prévient, il s'excuse, et il propose quelque chose pour se faire pardonner — ici, une petite réduction de 5 %."},
+        {label:"« Transforme ce texte en mémo pour mon agenda. »", resp:"Mémo : - 20 mars, 10 h : réunion visio fournisseur - À faire : accuser réception du compte rendu - À noter : geste de 5 % sur prochaine facture - 28 avril : arrivée du tome 3."}
+      ]},
+    {t:"quiz", multi:true, scored:true, id:"q3", q:"Quels éléments doit-on retrouver dans un <b>bon</b> résumé de ce compte rendu ?",
+      items:[
+        {t:"La date de la prochaine réunion", ok:true},
+        {t:"Le geste commercial de 5 %", ok:true},
+        {t:"Le nom du contact fournisseur", ok:true},
+        {t:"Le nouveau délai du tome 3 (28 avril)", ok:true},
+        {t:"L'humeur de Nadia pendant la réunion", ok:false},
+        {t:"La couleur des pages du document", ok:false}
+      ],
+      fbOk:"Bravo ! Un bon résumé garde les faits utiles (dates, montants, contacts) et laisse de côté le superflu.",
+      fbKo:"Attention : un résumé utile contient les faits concrets du texte, pas des détails inventés ou personnels."}
+  ]
+},
+{
+  id:"email", title:"Rédiger un email sans stress", sub:"Un brouillon en quelques secondes, à relire soi-même.",
+  story:"<p>Un client, <b>M. Durand</b>, est mécontent : sa commande est arrivée abîmée. Nadia veut répondre vite, mais bien. Elle décrit sa demande à l'assistant, qui lui fournit un brouillon.</p>",
+  blocks:[
+    {t:"order", scored:true, id:"o1", q:"Remettez dans le bon ordre les étapes pour rédiger un email avec l'assistant :",
+      items:["J'écris ma demande en une phrase simple","Je demande un brouillon à l'assistant","Je relis et j'ajuste le ton","J'envoie l'email"],
+      start:["Je relis et j'ajuste le ton","J'envoie l'email","J'écris ma demande en une phrase simple","Je demande un brouillon à l'assistant"],
+      fbOk:"C'est exactement ça : on décrit, on fait rédiger, on relit, on envoie. L'assistant accélère l'étape 2, mais la relecture reste humaine !",
+      fbKo:"Presque ! L'ordre logique est : d'abord la demande, puis le brouillon, puis la relecture, et seulement ensuite l'envoi."},
+    {t:"quiz", scored:true, id:"q4", q:"Quel ton Nadia doit-elle adopter dans sa réponse à un client mécontent ?",
+      opts:[
+        {t:"Des excuses sincères + une proposition de solution concrète", ok:true, fb:"Bien joué : on reconnaît le problème et on propose une solution. C'est ce qui apaise un client."},
+        {t:"Un ton défensif qui rejette la faute sur le transporteur", ok:false, fb:"Non : se défausser aggrave la situation. Le client veut une solution, pas un coupable."},
+        {t:"Un ton très familier et humoristique", ok:false, fb:"Non : avec un client mécontent, l'humour peut être mal pris. Restez professionnel et chaleureux."}
+      ]},
+    {t:"text", scored:false, id:"t1", q:"À vous d'essayer : écrivez votre demande à l'assistant, comme vous le diriez à un collègue.", ph:"Exemple : « Il faut répondre à M. Durand, son colis est arrivé abîmé, propose-lui une solution. »",
+      sample:"<div class='who'>✦ Assistant Mistral</div><b>Objet :</b> Votre commande abîmée — mes excuses et une solution<br><br>Bonjour M. Durand,<br><br>Toutes mes excuses pour l'état de votre colis à l'arrivée. Je vous propose au choix : un échange immédiat contre un exemplaire neuf, ou un avoir de 10 % sur votre prochaine commande. Dites-moi ce qui vous convient, je m'occupe de tout.<br><br>Bien cordialement,<br>Nadia — Librairie Pages &amp; Vous"}
+  ]
+},
+{
+  id:"expliquer", title:"Expliquer simplement", sub:"Vulgariser n'importe quel sujet.",
+  story:"<p>Le neveu de Nadia, <b>Léo, 10 ans</b>, lui demande : « C'est quoi, la TVA ? » Nadia veut une explication claire, avec un exemple concret.</p>",
+  blocks:[
+    {t:"quiz", scored:true, id:"q5", q:"Quelle consigne Nadia peut-elle donner à l'assistant pour Léo ?",
+      opts:[
+        {t:"« Explique la TVA comme si j'avais 10 ans, avec un exemple concret. »", ok:true, fb:"Exact : on précise le public (10 ans) et le format (exemple concret). La réponse sera simple et parlante."},
+        {t:"« Rédige une définition juridique de la TVA. »", ok:false, fb:"Non : une définition juridique sera incompréhensible pour un enfant de 10 ans."},
+        {t:"« Ne m'explique rien. »", ok:false, fb:"Dommage ! L'assistant adore expliquer simplement quand on le lui demande."}
+      ]},
+    {t:"chat", scored:false, id:"c2", q:"Essayez aussi ces consignes :",
+      prompts:[
+        {label:"« Explique-moi la TVA simplement. »", resp:"La TVA, c'est une petite taxe que l'État ajoute sur presque tout ce qu'on achète. Exemple : un livre affiché 20 € contient déjà environ 1 € de TVA."},
+        {label:"« Donne-moi une analogie avec les bonbons. »", resp:"Imagine que chaque bonbon coûte 1 € + 20 centimes de « taxe bonbon » : à la caisse, tu paies 1,20 €. La TVA, c'est pareil, mais sur presque tout."}
+      ]},
+    {t:"doctrine", k:"warn", h:"À retenir", html:"L'assistant peut se tromper sur un détail (un montant, une date, un nom). <b>Toujours relire</b> avant d'utiliser une réponse importante."}
+  ]
+},
+{
+  id:"idees", title:"Trouver des idées", sub:"Un partenaire de brainstorming disponible 24 h/24.",
+  story:"<p>Pour la rentrée littéraire, Nadia cherche des idées d'animation pour sa librairie. Elle demande à l'assistant : « Donne-moi 10 idées d'animation pour une librairie de quartier »… et obtient une liste qu'elle doit trier.</p>",
+  blocks:[
+    {t:"quiz", multi:true, scored:true, id:"q6", q:"Parmi ces idées, lesquelles sont <b>réalistes</b> pour une librairie de quartier ?",
+      items:[
+        {t:"Organiser une séance de dédicace avec un auteur local", ok:true},
+        {t:"Créer un club de lecture mensuel", ok:true},
+        {t:"Lancer une nocturne avec conteurs", ok:true},
+        {t:"Enregistrer un podcast littéraire", ok:true},
+        {t:"Créer un rayon « coups de cœur du libraire »", ok:true},
+        {t:"Installer une piscine dans la boutique", ok:false},
+        {t:"Offrir un livre à chaque passant, gratuitement", ok:false},
+        {t:"Organiser un concours de lancer de livres", ok:false}
+      ],
+      fbOk:"Tout à fait ! Dédicace, club de lecture, nocturne, podcast, rayon coups de cœur : réalisables et adaptés. La piscine, le cadeau systématique et le lancer de livres, non.",
+      fbKo:"Revoyez vos choix : pensez « simple, local et peu coûteux » pour une librairie de quartier."},
+    {t:"doctrine", k:"key", h:"Astuce", html:"Demandez « 10 idées pour… », puis « garde les 3 plus simples à mettre en place ». L'assistant aide à <b>trier</b>, pas seulement à inventer."}
+  ]
+},
+{
+  id:"traduire", title:"Traduire et parler à tous les clients", sub:"Franchir la barrière de la langue.",
+  story:"<p>Un client anglophone entre dans la boutique : <i>« Do you have any books about Paris? »</i> Nadia veut répondre en anglais, naturellement.</p>",
+  blocks:[
+    {t:"quiz", scored:true, id:"q7", q:"Quel réflexe Nadia adopte-t-elle avec l'assistant ?",
+      opts:[
+        {t:"« Traduis en anglais, de façon naturelle : “Nous avons un rayon entier consacré à Paris, au fond de la boutique.” »", ok:true, fb:"Bien vu : on donne la phrase en français et on demande une traduction naturelle en anglais."},
+        {t:"Elle traduit mot à mot avec un dictionnaire en ligne", ok:false, fb:"Mot à mot = anglais cassé. Un assistant reformule naturellement dans la langue demandée."},
+        {t:"Elle hausse le ton en français", ok:false, fb:"Parler plus fort ne traduit rien du tout !"}
+      ]},
+    {t:"chat", scored:false, id:"c3", q:"Essayez :",
+      prompts:[
+        {label:"« Traduis en anglais : “Nous avons un rayon entier consacré à Paris.” »", resp:"“We have a whole section dedicated to Paris, at the back of the shop.”"},
+        {label:"« Et en espagnol ? »", resp:"“Tenemos una sección entera dedicada a París, al fondo de la tienda.”"},
+        {label:"« Et en allemand, s'il te plaît ? »", resp:"“Wir haben eine ganze Abteilung über Paris, hinten im Laden.”"}
+      ]},
+    {t:"doctrine", k:"warn", h:"À retenir", html:"Pour un document important (contrat, traduction officielle), faites toujours relire par un professionnel. L'assistant est un excellent <b>premier jet</b>."}
+  ]
+},
+{
+  id:"bilan", title:"Bilan : et si vous essayiez ?", sub:"Ce que Nadia retient de sa première heure avec l'assistant.",
+  story:"<p>Une heure plus tard, Nadia a testé l'assistant sur ses vraies tâches de la semaine. Voici son bilan — et le vôtre, avec le petit quiz final.</p>",
+  blocks:[
+    {t:"recap", h:"En 8 modules, l'assistant Mistral a permis de…", items:[
+      "Poser des questions claires et obtenir des réponses utiles",
+      "Résumer un document de 3 pages en 5 lignes",
+      "Rédiger un email professionnel en quelques secondes",
+      "Expliquer n'importe quel sujet simplement",
+      "Trouver et trier des idées d'animation",
+      "Traduire naturellement pour tous les clients",
+      "Gagner du temps chaque jour, gratuitement"
+    ]},
+    {t:"p", html:"<p><b>Petit quiz final</b> pour valider le parcours — répondez aux 3 questions :</p>"},
+    {t:"quiz", scored:true, id:"f1", q:"La meilleure façon d'obtenir une bonne réponse de l'assistant, c'est…",
+      opts:[
+        {t:"de poser une question claire : contexte + tâche + format", ok:true, fb:"Exact, c'est la règle d'or n°1 !"},
+        {t:"de poser n'importe quelle question au hasard", ok:false, fb:"Non : plus la question est claire, meilleure est la réponse."},
+        {t:"de ne rien demander du tout", ok:false, fb:"Dommage, l'assistant ne peut rien deviner tout seul !"}
+      ]},
+    {t:"quiz", scored:true, id:"f2", q:"Avant d'envoyer ou d'utiliser une réponse de l'assistant, on…",
+      opts:[
+        {t:"on la relit et on vérifie les faits importants (dates, montants, noms)", ok:true, fb:"Très bien : l'IA peut se tromper, la relecture humaine est indispensable."},
+        {t:"on l'envoie directement sans vérifier", ok:false, fb:"Non : une date ou un montant erroné peut poser problème. On vérifie toujours."},
+        {t:"on la supprime systématiquement", ok:false, fb:"Non ! La réponse est souvent très utile, il suffit de la relire."}
+      ]},
+    {t:"quiz", scored:true, id:"f3", q:"Qu'est-ce qu'on ne colle JAMAIS dans un assistant IA ?",
+      opts:[
+        {t:"Des données sensibles : mots de passe, données clients, documents confidentiels", ok:true, fb:"Exact : jamais de données sensibles dans un outil en ligne."},
+        {t:"Un texte long à résumer", ok:false, fb:"Si, on peut tout à fait coller un texte à résumer — tant qu'il n'est pas confidentiel."},
+        {t:"Une question sur un livre", ok:false, fb:"Bien sûr qu'on peut poser une question sur un livre !"}
+      ]},
+    {t:"final"}
+  ]
+}
+];
+var runtime = {sel:{}, ord:{}};
+var state;
+try{ state = JSON.parse(localStorage.getItem("parcoursMistralV1")) || null; }catch(e){ state = null; }
+if(!state || typeof state.unlocked !== "number"){ state = {unlocked:0, done:{}, ans:{}, score:0}; }
+var cur = Math.min(state.unlocked, MODULES.length - 1);
+function save(){ try{ localStorage.setItem("parcoursMistralV1", JSON.stringify(state)); }catch(e){} }
+function key(mi,bid){ return mi + ":" + bid; }
+function findBlock(mi,bid){ var bs = MODULES[mi].blocks; for(var i=0;i<bs.length;i++){ if(bs[i].id===bid) return bs[i]; } return null; }
+function modDone(mi){ var sc = MODULES[mi].blocks.filter(function(b){ return b.scored; }); if(!sc.length) return true; return sc.every(function(b){ return !!state.ans[key(mi,b.id)]; }); }
+function doneCount(){ return MODULES.filter(function(m){ return state.done[m.id]; }).length; }
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove("on"); },2400); }
+function addScore(n){ state.score += n; save(); updateHeader(); }
+function updateHeader(){
+  var d = doneCount(), pct = Math.round(d / MODULES.length * 100);
+  document.getElementById("pbar").style.width = pct + "%";
+  document.getElementById("plbl").textContent = d + " / " + MODULES.length;
+  document.getElementById("score").textContent = "⭐ " + state.score + " pt";
+}
+function renderNav(){
+  var h = "<h3>Modules du parcours</h3>";
+  MODULES.forEach(function(m,i){
+    var locked = i > state.unlocked, done = !!state.done[m.id], isCur = (i===cur && !state.done["bilan"]);
+    h += '<button class="mod'+(done?" done":"")+(isCur?" cur":"")+'" data-act="navgo" data-mi="'+i+'"'+(locked?" disabled":"")+'>'
+      + '<span class="n">'+(done?"✓":(i+1))+'</span>'
+      + '<span class="t">'+m.title+'<small>'+m.sub+'</small></span></button>';
+  });
+  document.getElementById("nav").innerHTML = h;
+}
+function blockHTML(b,mi){
+  var k = key(mi,b.id), i;
+  if(b.t==="p") return '<section class="card">'+b.html+'</section>';
+  if(b.t==="doctrine") return '<section class="doctrine" data-k="'+b.k+'"><b class="h">'+b.h+'</b>'+b.html+'</section>';
+  if(b.t==="details") return '<details class="read"><summary>'+b.h+'</summary>'+b.html+'</details>';
+  if(b.t==="recap"){ var lis=""; b.items.forEach(function(it){ lis+="<li>"+it+"</li>"; }); return '<section class="card"><h2>'+b.h+'</h2><ul class="recap">'+lis+'</ul></section>'; }
+  if(b.t==="quiz" && !b.multi){
+    var o = b.opts.map(function(op,idx){ return '<button class="opt" data-act="opt" data-mi="'+mi+'" data-bid="'+b.id+'" data-idx="'+idx+'">'+op.t+'</button>'; }).join("");
+    return '<section class="card"><p class="q">'+b.q+'</p>'+o+'<div class="fb" id="fb-'+k+'"></div></section>';
+  }
+  if(b.t==="quiz" && b.multi){
+    var c = b.items.map(function(op,idx){ return '<button class="chip" data-act="pick" data-mi="'+mi+'" data-bid="'+b.id+'" data-idx="'+idx+'">'+op.t+'</button>'; }).join("");
+    return '<section class="card"><p class="q">'+b.q+'</p><div class="chips">'+c+'</div><div class="actions"><button class="btn pri" data-act="verifyPick" data-mi="'+mi+'" data-bid="'+b.id+'">Vérifier mes réponses</button></div><div class="fb" id="fb-'+k+'"></div></section>';
+  }
+  if(b.t==="order"){
+    if(!runtime.ord[k]) runtime.ord[k] = b.start.slice();
+    var arr = runtime.ord[k];
+    var rows = arr.map(function(it,idx){
+      return '<div class="ord" id="or-'+k+'-'+idx+'"><span class="k">'+(idx+1)+'</span><span class="tx">'+it+'</span><span>'
+        + '<button data-act="up" data-mi="'+mi+'" data-bid="'+b.id+'" data-idx="'+idx+'"'+(idx===0?" disabled":"")+'>↑</button> '
+        + '<button data-act="down" data-mi="'+mi+'" data-bid="'+b.id+'" data-idx="'+idx+'"'+(idx===arr.length-1?" disabled":"")+'>↓</button></span></div>';
+    }).join("");
+    return '<section class="card"><p class="q">'+b.q+'</p>'+rows+'<div class="actions"><button class="btn pri" data-act="verifyOrder" data-mi="'+mi+'" data-bid="'+b.id+'">Vérifier l\'ordre</button></div><div class="fb" id="fb-'+k+'"></div></section>';
+  }
+  if(b.t==="chat"){
+    var ps = b.prompts.map(function(p,idx){ return '<button class="pbtn" data-act="prompt" data-mi="'+mi+'" data-bid="'+b.id+'" data-idx="'+idx+'">'+p.label+'</button>'; }).join("");
+    return '<section class="card"><p class="q">'+b.q+'</p>'+(b.intro?"<p>"+b.intro+"</p>":"")+'<div class="chat"><div class="msgs" id="msgs-'+k+'"></div><div class="prompts">'+ps+'</div></div></section>';
+  }
+  if(b.t==="text"){
+    return '<section class="card"><p class="q">'+b.q+'</p><textarea id="ta-'+k+'" placeholder="'+b.ph+'"></textarea><div class="actions"><button class="btn sec" data-act="sample" data-mi="'+mi+'" data-bid="'+b.id+'">Voir un exemple de réponse</button></div><div class="sample" id="sp-'+k+'" hidden>'+b.sample+'</div><p class="how">✍️ Exercice libre : aucune bonne réponse attendue, c\'est pour essayer en conditions réelles.</p></section>';
+  }
+  if(b.t==="final"){
+    if(state.done["bilan"]) return finalCardHTML();
+    return '<section class="card"><p>🔒 Terminez les 3 questions ci-dessus pour afficher votre bilan final et le bouton d\'essai.</p></section>';
+  }
+  return "";
+}
+function finalCardHTML(){
+  return '<section class="card final"><span class="badge">Parcours terminé ✔</span><div class="big">🎉</div>'
+    + '<h2>Bravo, Nadia est convaincue !</h2><p class="sub" style="margin-bottom:6px">— et vous aussi, normalement.</p>'
+    + '<p class="sc">Votre score : ⭐ ' + state.score + ' points sur ' + MODULES.length + ' modules</p>'
+    + '<a class="btn pri cta" href="https://chat.mistral.ai" target="_blank" rel="noopener">Ouvrir l\'assistant Mistral →</a>'
+    + '<div class="rules"><b>Les 3 règles d\'or avant de commencer :</b><ol style="margin:8px 0 0;padding-left:20px">'
+    + '<li>Posez des questions claires : contexte + tâche + format.</li>'
+    + '<li>Relisez toujours les faits importants (dates, montants, noms).</li>'
+    + '<li>Ne collez jamais de données sensibles (mots de passe, données clients, documents confidentiels). La décision finale reste la vôtre.</li></ol></div>'
+    + '<div class="actions" style="justify-content:center"><button class="btn sec" data-act="restart">Recommencer le parcours</button></div></section>';
+}
+function renderModule(mi){
+  var m = MODULES[mi];
+  var h = '<div class="kicker">Module '+(mi+1)+' / '+MODULES.length+'</div><h1>'+m.title+'</h1><p class="sub">'+m.sub+'</p>';
+  h += '<section class="card">'+m.story+'</section>';
+  m.blocks.forEach(function(b){ h += blockHTML(b,mi); });
+  h += '<div class="actions"><span class="spacer"></span><button class="btn pri" data-act="validate" data-mi="'+mi+'"'+(modDone(mi)?"":" disabled")+'>Valider le module '+(modDone(mi)?"✓":"🔒")+'</button></div>';
+  document.getElementById("main").innerHTML = h;
+}
+function renderFinal(){
+  var d = doneCount();
+  var h = '<div class="kicker">Module '+MODULES.length+' / '+MODULES.length+' · terminé</div><h1>Félicitations ! 🎉</h1>'
+    + '<p class="sub">Vous avez terminé les '+MODULES.length+' modules du parcours scénarisé.</p>'
+    + '<section class="card final"><span class="badge">Parcours terminé ✔</span><div class="big">⭐</div>'
+    + '<h2>Nadia a adopté l\'assistant — et elle n\'est pas la seule.</h2>'
+    + '<p class="sc">Score : ⭐ ' + state.score + ' points · ' + d + ' / ' + MODULES.length + ' modules validés</p>'
+    + '<p>Ce que vous avez vu : poser une question claire, résumer un document, rédiger un email, expliquer simplement, trouver des idées, traduire — <b>sans rien installer</b>, dans un navigateur.</p>'
+    + '<a class="btn pri cta" href="https://chat.mistral.ai" target="_blank" rel="noopener">Essayer l\'assistant Mistral maintenant →</a>'
+    + '<div class="rules"><b>Les 3 règles d\'or :</b><ol style="margin:8px 0 0;padding-left:20px">'
+    + '<li>Question claire = réponse utile (contexte + tâche + format).</li>'
+    + '<li>On relit et on vérifie les faits importants avant d\'agir.</li>'
+    + '<li>Jamais de données sensibles ; la décision finale reste humaine.</li></ol></div>'
+    + '<div class="actions" style="justify-content:center"><button class="btn sec" data-act="restart">Recommencer le parcours</button></div>'
+    + '<p class="notice">Parcours de démonstration fictif — l\'assistant présenté est un produit de Mistral (entreprise française).</p></section>';
+  document.getElementById("main").innerHTML = h;
+}
+function renderAll(){
+  renderNav();
+  updateHeader();
+  if(state.done["bilan"]) renderFinal(); else renderModule(cur);
+  window.scrollTo(0,0);
+}
+function refreshValidate(mi){
+  var btn = document.querySelector('[data-act="validate"][data-mi="'+mi+'"]');
+  if(btn && modDone(mi)){ btn.disabled = false; btn.textContent = "Valider le module ✓"; }
+}
+document.getElementById("main").addEventListener("click", function(e){
+  var el = e.target.closest("[data-act]"); if(!el) return;
+  var act = el.getAttribute("data-act");
+  var mi = +el.getAttribute("data-mi"), bid = el.getAttribute("data-bid"), k = key(mi,bid);
+  var b = findBlock(mi,bid);
+  if(act==="opt"){
+    if(state.ans[k] || !b) return;
+    var op = b.opts[+el.getAttribute("data-idx")];
+    var fb = document.getElementById("fb-"+k);
+    if(op.ok){ el.classList.add("ok"); fb.className="fb ok"; fb.textContent="✔ "+op.fb; state.ans[k]=1; addScore(10); refreshValidate(mi); }
+    else { el.classList.add("ko"); fb.className="fb ko"; fb.textContent="✘ "+op.fb; }
+  }
+  else if(act==="pick"){
+    if(state.ans[k]) return;
+    el.classList.toggle("sel");
+    if(!runtime.sel[k]) runtime.sel[k]={};
+    runtime.sel[k][el.getAttribute("data-idx")] = el.classList.contains("sel");
+  }
+  else if(act==="verifyPick"){
+    if(state.ans[k] || !b) return;
+    var sel = runtime.sel[k]||{}, okAll = true, anySel = false;
+    b.items.forEach(function(it,idx){ if(sel[idx]) anySel=true; if(!!sel[idx]!==it.ok) okAll=false; });
+    var fb = document.getElementById("fb-"+k);
+    if(okAll && anySel){
+      document.querySelectorAll('[data-act="pick"][data-bid="'+bid+'"]').forEach(function(ch){ ch.classList.remove("sel"); ch.classList.add("ok"); });
+      fb.className="fb ok"; fb.textContent="✔ "+b.fbOk; state.ans[k]=1; addScore(10); refreshValidate(mi); toast("Bien joué ! +10 pts");
+    } else {
+      document.querySelectorAll('[data-act="pick"][data-bid="'+bid+'"]').forEach(function(ch,idx){
+        var it = b.items[idx]; ch.classList.remove("sel");
+        ch.classList.add((sel[idx]===it.ok)?"ok":"ko");
+      });
+      fb.className="fb ko"; fb.textContent="✘ "+b.fbKo;
+    }
+  }
+  else if(act==="up" || act==="down"){
+    if(state.ans[k] || !b) return;
+    var arr = runtime.ord[k], i = +el.getAttribute("data-idx"), j = act==="up" ? i-1 : i+1;
+    if(j<0 || j>=arr.length) return;
+    var t = arr[i]; arr[i]=arr[j]; arr[j]=t;
+    renderModule(mi); window.scrollTo(0,document.body.scrollHeight*0+0);
+  }
+  else if(act==="verifyOrder"){
+    if(state.ans[k] || !b) return;
+    var fb = document.getElementById("fb-"+k);
+    if(runtime.ord[k].join("|")===b.items.join("|")){
+      for(var i=0;i<runtime.ord[k].length;i++){ var r=document.getElementById("or-"+k+"-"+i); if(r) r.classList.add("ok"); }
+      fb.className="fb ok"; fb.textContent="✔ "+b.fbOk; state.ans[k]=1; addScore(10); refreshValidate(mi); toast("Bien joué ! +10 pts");
+    } else { fb.className="fb ko"; fb.textContent="✘ "+b.fbKo; }
+  }
+  else if(act==="prompt"){
+    if(!b) return;
+    var p = b.prompts[+el.getAttribute("data-idx")];
+    var msgs = document.getElementById("msgs-"+k);
+    msgs.insertAdjacentHTML("beforeend", '<div class="bub u"></div><div class="bub a"><div class="who">✦ Assistant Mistral</div><div class="btxt"></div></div>');
+    msgs.lastElementChild.previousElementSibling.textContent = p.label;
+    msgs.lastElementChild.querySelector(".btxt").textContent = p.resp;
+    el.disabled = true;
+    if(!state.ans[k]){ state.ans[k]="chat"; addScore(5); toast("+5 pts — consigne envoyée !"); }
+  }
+  else if(act==="sample"){
+    var sp = document.getElementById("sp-"+k); sp.hidden = !sp.hidden;
+    el.textContent = sp.hidden ? "Voir un exemple de réponse" : "Masquer l'exemple";
+  }
+  else if(act==="validate"){
+    if(!modDone(mi)) return;
+    state.done[MODULES[mi].id] = true;
+    state.unlocked = Math.max(state.unlocked, mi+1);
+    save(); toast("Module validé ✔");
+    if(mi === MODULES.length-1){ renderAll(); }
+    else { cur = mi+1; renderAll(); }
+  }
+  else if(act==="restart"){
+    state = {unlocked:0, done:{}, ans:{}, score:0}; runtime={sel:{},ord:{}}; save(); cur=0; renderAll(); toast("Parcours remis à zéro");
+  }
+});
+document.getElementById("nav").addEventListener("click", function(e){
+  var el = e.target.closest('[data-act="navgo"]'); if(!el || el.disabled) return;
+  cur = +el.getAttribute("data-mi");
+  renderAll();
+  document.querySelector("nav").classList.remove("show");
+  document.body.classList.remove("navopen");
+});
+document.getElementById("menuBtn").addEventListener("click", function(e){
+  e.stopPropagation();
+  document.querySelector("nav").classList.toggle("show");
+  document.body.classList.toggle("navopen");
+});
+renderAll();
+</script>
+</body>
+</html>
